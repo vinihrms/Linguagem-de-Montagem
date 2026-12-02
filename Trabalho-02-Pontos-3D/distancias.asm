@@ -1,8 +1,7 @@
 ; Atividade Avaliativa 02
 ; Calcula as distâncias entre 3 pontos (x, y, z) de entrada e escreve em arquivos
 ; distancias.asm
-; nasm -f elf64 distancias.asm ; gcc -m64 -no-pie distancias.o -o distancias.x
-
+; nasm -f elf64 distancias.asm ; gcc -m64 -no-pie distancias.o -o distancias.x && ./distancias.x
 ; double distancias(double p1[], double p2[])
 
 %define _exit   60
@@ -10,7 +9,7 @@ extern printf
 extern scanf
 
 section .data
-    printEntrada : db "Entre com P%d (ponto flutuante) no formato x y z: ", 0
+    printEntrada : db "Entre com P%d (x, y, z): ", 0
     scanPontos : db "%lf %lf %lf", 0
     printSaida : db "Distância entre P%d e P%d = %f",10,0
 
@@ -20,11 +19,10 @@ section .bss
     guardaP3 : resq 3 ; x3, y3, z3
 
     ; distancias
-    d1 : resd 1 ; p1 p2
-    d2 : resd 1 ; p1 p3
-    d3 : resd 1 ; p2 p3
+    d1 : resq 1 ; p1 p2
+    d2 : resq 1 ; p1 p3
+    d3 : resq 1 ; p2 p3
     
-
 section .text
     global main
 
@@ -95,7 +93,6 @@ main:
     mov rdx, 2
     movsd xmm0, [d1]
     call printf
-
 
     ; print P1 - P3
     mov eax, 1; 1 argumento double em xmm0
