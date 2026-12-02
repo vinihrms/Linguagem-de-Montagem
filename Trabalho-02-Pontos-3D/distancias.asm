@@ -1,4 +1,4 @@
-; Atividade Avaliativa 02
+; Trabalho Avaliativo 02 - João Pedro Rojas & Vinícius Almeida Hermes
 ; Calcula as distâncias entre 3 pontos (x, y, z) de entrada e escreve em arquivos
 ; distancias.asm
 ; nasm -f elf64 distancias.asm ; gcc -m64 -no-pie distancias.o -o distancias.x && ./distancias.x
