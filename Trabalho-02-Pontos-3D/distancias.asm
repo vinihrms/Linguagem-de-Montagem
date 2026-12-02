@@ -2,7 +2,7 @@
 ; Calcula as distâncias entre 3 pontos (x, y, z) de entrada e escreve em arquivos
 ; distancias.asm
 ; nasm -f elf64 distancias.asm ; gcc -m64 -no-pie distancias.o -o distancias.x && ./distancias.x
-; double distancias(double p1[], double p2[])
+; double distancias(double *p1[], double *p2[])
 
 %define _exit   60
 extern printf
@@ -143,6 +143,7 @@ fim:
 distancia2p:
     push rbp
     mov rbp, rsp
+
     ; movsd porque o scanf guardou em double já
     ; xmm0-2 -> x1, y1, z1
     ; xmm3-5 -> x2, y2, z2
