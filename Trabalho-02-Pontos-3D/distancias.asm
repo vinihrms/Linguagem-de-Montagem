@@ -7,16 +7,22 @@
 %define _exit   60
 extern printf
 extern scanf
+extern fopen
+extern fprintf
+extern fclose
 
 section .data
-    printEntrada : db "Entre com P%d (x, y, z): ", 0
+    printEntrada : db "Entre com P%d (ex: x y z): ", 0
     scanPontos : db "%lf %lf %lf", 0
-    printSaida : db "Distância entre P%d e P%d = %f",10,0
+    printSaida : db "Distancia P%d -> P%d: %lf",10,0
+    arquivoSaida: db "Saidas.txt", 0
+    modoArquivo: db "w+", 0
 
 section .bss
     guardaP1 : resq 3 ; x1, y1, z1
     guardaP2 : resq 3 ; x2, y2, z2
     guardaP3 : resq 3 ; x3, y3, z3
+    fileHandle : resq 1
 
     ; distancias
     d1 : resq 1 ; p1 p2
@@ -74,41 +80,56 @@ main:
     lea rdi, [guardaP1]
     lea rsi, [guardaP2]
     call distancia2p
-    movsd [d1], xmm0
+    movsd [d1], xmm0 ; p1 -> p2
 
     lea rdi, [guardaP1]
     lea rsi, [guardaP3]
     call distancia2p
-    movsd [d2], xmm0
+    movsd [d2], xmm0 ; p1 -> p3
 
     lea rdi, [guardaP2]
     lea rsi, [guardaP3]
     call distancia2p
-    movsd [d3], xmm0
+    movsd [d3], xmm0 ; p2 -> p3
 
-    ; print P1 - P2
+    ; abre o arquivo no modo w+
+    lea rdi, arquivoSaida
+    lea rsi, modoArquivo
+    call fopen
+
+    mov [fileHandle], rax ; salva o endereço do arquivo em fileHandle
+
+    ; fprint P1 - P2
     mov eax, 1; 1 argumento double em xmm0
-    mov rdi, printSaida
-    mov rsi, 1
-    mov rdx, 2
+    mov rdi, [fileHandle]
+    lea rsi, printSaida
+    mov rdx, 1
+    mov rcx, 2
     movsd xmm0, [d1]
-    call printf
+    call fprintf
 
-    ; print P1 - P3
+    ; fprint P1 - P3
     mov eax, 1; 1 argumento double em xmm0
-    mov rdi, printSaida
-    mov rsi, 1
-    mov rdx, 3
+    mov rdi, [fileHandle]
+    lea rsi, printSaida
+    mov rdx, 1
+    mov rcx, 3
     movsd xmm0, [d2]
-    call printf
+    call fprintf
 
-    ; print P2 - P3
+    ; fprint P2 - P3
     mov eax, 1; 1 argumento double em xmm0
-    mov rdi, printSaida
-    mov rsi, 2
-    mov rdx, 3
+    mov rdi, [fileHandle]
+    lea rsi, printSaida
+    mov rdx, 2
+    mov rcx, 3
     movsd xmm0, [d3]
-    call printf
+    call fprintf
+
+    ; fclose
+    xor rax, rax
+    mov rdi, [fileHandle]
+    call fclose
 
 fim:
     ; "destack-frame!"
